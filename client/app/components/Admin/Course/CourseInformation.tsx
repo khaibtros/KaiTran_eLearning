@@ -1,6 +1,7 @@
 import { styles } from "@/app/styles/style";
 import { useGetHeroDataQuery } from "@/redux/features/layout/layoutApi";
 import React, { FC, useEffect, useState } from "react";
+import YouTubeVideoInput from "./YouTubeVideoInput";
 
 type Props = {
   courseInfo: any;
@@ -203,19 +204,14 @@ const CourseInformation: FC<Props> = ({
             />
           </div>
           <div className="w-[50%]">
-            <label className={`${styles.label} w-[50%]`}>Demo Url</label>
-            <input
-              type="text"
-              name=""
-              required
+            <YouTubeVideoInput
               value={courseInfo.demoUrl}
-              onChange={(e: any) =>
-                setCourseInfo({ ...courseInfo, demoUrl: e.target.value })
+              onChange={(value) =>
+                setCourseInfo({ ...courseInfo, demoUrl: value })
               }
-              id="demoUrl"
-              placeholder="eer74fd"
-              className={`
-            ${styles.input}`}
+              label="Demo Video URL"
+              placeholder="https://www.youtube.com/watch?v=VIDEO_ID"
+              required={true}
             />
           </div>
         </div>

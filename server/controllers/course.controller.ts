@@ -10,7 +10,7 @@ import ejs from "ejs";
 import mongoose from "mongoose";
 import sendMail from "../utils/sendMail";
 import NotificationModel from "../models/notification.Model";
-import axios from "axios";
+import { processYouTubeVideo } from "../utils/youtube";
 
 // upload course
 export const uploadCourse = CatchAsyncError(
@@ -28,6 +28,28 @@ export const uploadCourse = CatchAsyncError(
           url: myCloud.secure_url,
         };
       }
+
+      // Process YouTube videos in courseData
+      if (data.courseData && Array.isArray(data.courseData)) {
+        data.courseData = data.courseData.map((courseItem: any) => {
+          if (courseItem.videoUrl) {
+            const youtubeData = processYouTubeVideo(courseItem.videoUrl);
+            if (youtubeData) {
+              return {
+                ...courseItem,
+                videoUrl: youtubeData.embedUrl,
+                videoPlayer: "youtube",
+                videoThumbnail: {
+                  public_id: youtubeData.videoId,
+                  url: youtubeData.thumbnail
+                }
+              };
+            }
+          }
+          return courseItem;
+        });
+      }
+
       createCourse(data, res, next);
     } catch (error: any) {
       return next(new ErrorHandler(error.message, 500));
@@ -65,6 +87,27 @@ export const editCourse = CatchAsyncError(
           public_id: courseData?.thumbnail.public_id,
           url: courseData?.thumbnail.url,
         };
+      }
+
+      // Process YouTube videos in courseData
+      if (data.courseData && Array.isArray(data.courseData)) {
+        data.courseData = data.courseData.map((courseItem: any) => {
+          if (courseItem.videoUrl) {
+            const youtubeData = processYouTubeVideo(courseItem.videoUrl);
+            if (youtubeData) {
+              return {
+                ...courseItem,
+                videoUrl: youtubeData.embedUrl,
+                videoPlayer: "youtube",
+                videoThumbnail: {
+                  public_id: youtubeData.videoId,
+                  url: youtubeData.thumbnail
+                }
+              };
+            }
+          }
+          return courseItem;
+        });
       }
 
       const course = await CourseModel.findByIdAndUpdate(
@@ -282,7 +325,7 @@ export const addAnwser = CatchAsyncError(
           title: couseContent.title,
         };
 
-        const html = await ejs.renderFile(
+        await ejs.renderFile(
           path.join(__dirname, "../mails/question-reply.ejs"),
           data
         );
@@ -409,9 +452,7 @@ export const addReplyToReview = CatchAsyncError(
         updatedAt: new Date().toISOString(),
       };
 
-      if (!review.commentReplies) {
-        review.commentReplies = [];
-      }
+      review.commentReplies ??= [];
 
       review.commentReplies?.push(replyData);
 
@@ -433,7 +474,7 @@ export const addReplyToReview = CatchAsyncError(
 export const getAdminAllCourses = CatchAsyncError(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      getAllCoursesService(res);
+      await getAllCoursesService(res);
     } catch (error: any) {
       return next(new ErrorHandler(error.message, 400));
     }
@@ -466,23 +507,29 @@ export const deleteCourse = CatchAsyncError(
   }
 );
 
-// generate video url
+// generate YouTube video embed URL
 export const generateVideoUrl = CatchAsyncError(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const { videoId } = req.body;
-      const response = await axios.post(
-        `https://dev.vdocipher.com/api/videos/${videoId}/otp`,
-        { ttl: 300 },
-        {
-          headers: {
-            Accept: "application/json",
-            "Content-Type": "application/json",
-            Authorization: `Apisecret ${process.env.VDOCIPHER_API_SECRET}`,
-          },
-        }
-      );
-      res.json(response.data);
+      const { videoUrl } = req.body;
+      
+      if (!videoUrl) {
+        return next(new ErrorHandler("Video URL is required", 400));
+      }
+
+      const youtubeData = processYouTubeVideo(videoUrl);
+      
+      if (!youtubeData) {
+        return next(new ErrorHandler("Invalid YouTube video URL", 400));
+      }
+      
+      res.json({
+        success: true,
+        videoUrl: youtubeData.embedUrl,
+        videoId: youtubeData.videoId,
+        thumbnail: youtubeData.thumbnail,
+        watchUrl: youtubeData.watchUrl
+      });
     } catch (error: any) {
       return next(new ErrorHandler(error.message, 400));
     }

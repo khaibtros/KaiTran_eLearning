@@ -4,6 +4,7 @@ import { toast } from "react-hot-toast";
 import { AiOutlineDelete, AiOutlinePlusCircle } from "react-icons/ai";
 import { BsLink45Deg, BsPencil } from "react-icons/bs";
 import { MdOutlineKeyboardArrowDown } from "react-icons/md";
+import YouTubeVideoInput from "./YouTubeVideoInput";
 
 type Props = {
   active: number;
@@ -221,20 +222,16 @@ const CourseContent: FC<Props> = ({
                         }}
                       />
                     </div>
-                    <div className="mb-3">
-                      <label className={styles.label}>Video Url</label>
-                      <input
-                        type="text"
-                        placeholder="sdder"
-                        className={`${styles.input}`}
-                        value={item.videoUrl}
-                        onChange={(e) => {
-                          const updatedData = [...courseContentData];
-                          updatedData[index].videoUrl = e.target.value;
-                          setCourseContentData(updatedData);
-                        }}
-                      />
-                    </div>
+                    <YouTubeVideoInput
+                      value={item.videoUrl}
+                      onChange={(value) => {
+                        const updatedData = [...courseContentData];
+                        updatedData[index].videoUrl = value;
+                        setCourseContentData(updatedData);
+                      }}
+                      label="YouTube Video URL"
+                      required={true}
+                    />
                     <div className="mb-3">
                       <label className={styles.label}>Video Length (in minutes)</label>
                       <input

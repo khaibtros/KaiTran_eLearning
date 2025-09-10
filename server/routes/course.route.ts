@@ -56,7 +56,7 @@ courseRouter.put(
   addReplyToReview
 );
 
-courseRouter.post("/getVdoCipherOTP", generateVideoUrl);
+courseRouter.post("/generate-youtube-url", generateVideoUrl);
 
 courseRouter.delete(
   "/delete-course/:id",

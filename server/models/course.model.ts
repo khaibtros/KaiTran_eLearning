@@ -22,11 +22,11 @@ interface ILink extends Document {
 interface ICourseData extends Document {
   title: string;
   description: string;
-  videoUrl: string;
+  videoUrl: string; // YouTube video URL or ID
   videoThumbnail: object;
   videoSection: string;
   videoLength: number;
-  videoPlayer: string;
+  videoPlayer: string; // Will be "youtube" for YouTube videos
   links: ILink[];
   suggestion: string;
   questions: IComment[];
