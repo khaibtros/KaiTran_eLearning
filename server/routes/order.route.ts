@@ -3,8 +3,9 @@ import { authorizeRoles, isAutheticated } from "../middleware/auth";
 import {
   createOrder,
   getAllOrders,
-  sendStripePublishableKey,
-  newPayment
+  createPayOSPayment,
+  payOSWebhook,
+  getPaymentStatus
 } from "../controllers/order.controller";
 const orderRouter = express.Router();
 
@@ -17,8 +18,9 @@ orderRouter.get(
   getAllOrders
 );
 
-orderRouter.get("/payment/stripepublishablekey", sendStripePublishableKey);
-
-orderRouter.post("/payment", isAutheticated, newPayment);
+// PayOS payment routes
+orderRouter.post("/payment/create", isAutheticated, createPayOSPayment);
+orderRouter.post("/payment/webhook", payOSWebhook);
+orderRouter.get("/payment/status/:orderCode", getPaymentStatus);
 
 export default orderRouter;

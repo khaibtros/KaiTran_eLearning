@@ -9,19 +9,14 @@ export const ordersApi = apiSlice.injectEndpoints({
         credentials: "include" as const,
       }),
     }),
-    getStripePublishablekey: builder.query({
-      query: () => ({
-        url: `payment/stripepublishablekey`,
-        method: "GET",
-        credentials: "include" as const,
-      }),
-    }),
-    createPaymentIntent: builder.mutation({
-      query: (amount) => ({
-        url: "payment",
+    createPayOSPayment: builder.mutation({
+      query: ({ courseId, amount, description }) => ({
+        url: "payment/create",
         method: "POST",
         body: {
+          courseId,
           amount,
+          description,
         },
         credentials: "include" as const,
       }),
@@ -37,8 +32,19 @@ export const ordersApi = apiSlice.injectEndpoints({
         credentials: "include" as const,
       }),
     }),
+    getPaymentStatus: builder.query({
+      query: (orderCode) => ({
+        url: `payment/status/${orderCode}`,
+        method: "GET",
+        credentials: "include" as const,
+      }),
+    }),
   }),
 });
 
-export const { useGetAllOrdersQuery,useGetStripePublishablekeyQuery, useCreatePaymentIntentMutation ,useCreateOrderMutation} =
-  ordersApi;
+export const { 
+  useGetAllOrdersQuery, 
+  useCreatePayOSPaymentMutation, 
+  useCreateOrderMutation,
+  useGetPaymentStatusQuery 
+} = ordersApi;
